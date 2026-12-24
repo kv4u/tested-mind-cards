@@ -2,7 +2,7 @@
 
 A small, free flashcard web app that keeps your cards in your own browser. Paste cards as `question | answer`, review them one at a time, and let a simple box schedule decide when each card comes back.
 
-It is a companion to the book *The Tested Mind: Using AI to Find Your Gaps and Make Learning Stick* by Keyvan RabinejadGanji ([Amazon](AMAZON-LINK-HERE)). Chapter 7 of the book shows how to have an AI draft flashcards in this format.
+It is a companion to the book *The Tested Mind: Using AI to Find Your Gaps and Make Learning Stick* by Keyvan RabinejadGanji ([Amazon](https://www.amazon.com/dp/B0HWH2THKF)). Chapter 7 of the book shows how to have an AI draft flashcards in this format.
 
 **Open the app:** https://kv4u.github.io/tested-mind-cards/
 

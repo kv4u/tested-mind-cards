@@ -41,4 +41,4 @@ Not tested:
 - a real screen reader (VoiceOver, NVDA)
 - the live GitHub Pages site
 
-Placeholder still to fill: `AMAZON-LINK-HERE` (README once). The GitHub links use the account `kv4u`.
+No placeholders left. The GitHub links use the account `kv4u`; the README links to the book on amazon.com (link from Keyvan, 23 Dec 2026; not opened by Claude).
