@@ -21,8 +21,8 @@ A free, open-source flashcard web app that is a companion to the book *The Teste
 - `sw.js`: offline cache of the app's own files. When a cached file changes, change the `CACHE` name (now `tested-mind-cards-v5`). When a file is added, also add it to `FILES`.
 - `tests/core.test.js`: run it with `node tests/core.test.js`. All tests must pass.
 
-## Status (as of 23 Dec 2026)
-Not published yet; the Git repository is local only. The interface was redesigned on 23 Dec 2026; `js/core.js` (parsing, schedule, CSV, backup format) was not changed.
+## Status (as of 24 Dec 2026)
+Published on 24 Dec 2026: code at https://github.com/kv4u/tested-mind-cards, app at https://kv4u.github.io/tested-mind-cards/ (GitHub Pages, main branch). A push to main updates the live app, so ask Keyvan before every push. The interface was redesigned on 23 Dec 2026; `js/core.js` (parsing, schedule, CSV, backup format) was not changed.
 
 Passed on Keyvan's Windows computer with the new design:
 - 16 logic tests
@@ -31,6 +31,7 @@ Passed on Keyvan's Windows computer with the new design:
 - axe-core with 0 issues on every view (Chrome)
 - text contrast at least 4.9:1 on the brightest painted pixel
 - the four sample cards and the Chapter 7 card prompt match the final ebook (`The_Tested_Mind_ebook_final.epub`) word for word; title, subtitle and author name match too
+- the live site on 24 Dec 2026: the same browser checks in Chrome, Firefox and WebKit, offline reload in Chrome and Firefox, and every file identical to the commit
 
 Passed earlier, in the cloud workspace: a 1,007-card CSV import with Anki's Python library 26.11.
 
@@ -39,6 +40,5 @@ Not tested:
 - Safari itself, and offline use in WebKit
 - a real phone and Home Screen install
 - a real screen reader (VoiceOver, NVDA)
-- the live GitHub Pages site
 
 No placeholders left. The GitHub links use the account `kv4u`; the README links to the book on amazon.com (link from Keyvan, 23 Dec 2026; not opened by Claude).
