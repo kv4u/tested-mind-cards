@@ -4,7 +4,7 @@
  * Strategy: answer from the cache at once, then refresh the cache in the
  * background, so a new version appears on the next visit.
  */
-var CACHE = 'tested-mind-cards-v4';
+var CACHE = 'tested-mind-cards-v5';
 var FILES = [
   './',
   'index.html',

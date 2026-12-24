@@ -240,7 +240,7 @@
     renderTree();
   }
 
-  /* The five boxes as the five branches on the book's cover. A branch is lit
+  /* The five boxes as five branches, in the style of the book's cover. A branch is lit
      when its box holds cards. An empty one is gray and broken. */
   var BRANCHES = [ // x of the ring, y of the ring, x where the line leaves the book
     [34, 176, 164], [106, 136, 172], [180, 104, 180], [254, 74, 188], [326, 46, 196]

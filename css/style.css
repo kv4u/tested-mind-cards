@@ -3,8 +3,8 @@
  *
  * The idea: a card is a painting. The question is a teal field, the answer is
  * an ember field that stays dark until you have answered, and the "|" between
- * them is a gold thread with one ring per card. The five boxes are the five
- * branches on the cover, and an empty box is an unlit branch.
+ * them is a gold thread with one ring per card. The five boxes are five
+ * branches like the ones on the cover, and an empty box is an unlit branch.
  *
  * The pictures in art/ are made by tools/paint.html, which caps how bright they
  * can get. Text on them must be --cream or lighter to keep 4.5:1 contrast.

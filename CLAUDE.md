@@ -9,7 +9,7 @@ A free, open-source flashcard web app that is a companion to the book *The Teste
 - Don't call the app "official", and don't use any AI company's name or logo in it.
 - Insert user text with `textContent`, never `innerHTML`.
 - Keep it accessible: works with the keyboard alone, every control has a visible label, text contrast at least 4.5:1, phone width 320 px with no sideways scrolling.
-- Keep the look of the book's cover (Keyvan's choice, 23 Dec 2026; it replaced the white page with cream callouts): soft Rothko-style color fields, teal above and ember below, Georgia in cream `#fbebc8`, thin gold `#ffe2a0` lines ending in rings. The ideas to protect: a card is a painting (teal question, ember answer that stays dark until shown), the `|` is the gold progress thread, and the five boxes are the cover's five branches, unlit when empty. No bordered card boxes, uppercase labels or pale backgrounds.
+- Keep the look of the book's cover (Keyvan's choice, 23 Dec 2026; it replaced the white page with cream callouts): soft Rothko-style color fields, teal above and ember below, Georgia in cream `#fbebc8`, thin gold `#ffe2a0` lines ending in rings. The ideas to protect: a card is a painting (teal question, ember answer that stays dark until shown), the `|` is the gold progress thread, and the five boxes are five branches in the style of the cover's (the cover itself has four, one of them broken and unlit), unlit when empty. No bordered card boxes, uppercase labels or pale backgrounds.
 - Use American spelling in the app and docs.
 - Plan first and wait for approval before anything that is hard to undo: pushing, publishing, deleting, or changing the schedule or the backup format.
 - Say plainly what you could not test.
@@ -18,7 +18,7 @@ A free, open-source flashcard web app that is a companion to the book *The Teste
 - `js/core.js`: parsing of `question | answer` lines, the Leitner schedule (`INTERVALS = [1, 2, 4, 8, 16]` days, `grade`), the Anki CSV and backups. Has no user interface.
 - `js/app.js`: the user interface and localStorage (key `tested-mind-cards.v1`).
 - `art/`: the painted ground and the two fields. Made by `tools/paint.html`, which caps brightness (`MAX_LUM`) so cream and gold text keep 4.5:1. Don't copy artwork from the book into this repo; it is MIT-licensed.
-- `sw.js`: offline cache of the app's own files. When a cached file changes, change the `CACHE` name (now `tested-mind-cards-v4`). When a file is added, also add it to `FILES`.
+- `sw.js`: offline cache of the app's own files. When a cached file changes, change the `CACHE` name (now `tested-mind-cards-v5`). When a file is added, also add it to `FILES`.
 - `tests/core.test.js`: run it with `node tests/core.test.js`. All tests must pass.
 
 ## Status (as of 23 Dec 2026)
@@ -30,7 +30,7 @@ Passed on Keyvan's Windows computer with the new design:
 - offline reload in Chrome and Firefox
 - axe-core with 0 issues on every view (Chrome)
 - text contrast at least 4.9:1 on the brightest painted pixel
-- the four sample cards match ebook v19 word for word
+- the four sample cards and the Chapter 7 card prompt match the final ebook (`The_Tested_Mind_ebook_final.epub`) word for word; title, subtitle and author name match too
 
 Passed earlier, in the cloud workspace: a 1,007-card CSV import with Anki's Python library 26.11.
 
@@ -40,6 +40,5 @@ Not tested:
 - a real phone and Home Screen install
 - a real screen reader (VoiceOver, NVDA)
 - the live GitHub Pages site
-- the four sample cards against the published ebook v23
 
 Placeholder still to fill: `AMAZON-LINK-HERE` (README once). The GitHub links use the account `kv4u`.
