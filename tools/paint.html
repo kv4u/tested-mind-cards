@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!--
+  Tested Mind Cards: the paint box.
+  This page is NOT part of the app. It is the program that painted the files in
+  art/ and icons/. Open it in a browser, then use the links to save the pictures.
+  Everything is drawn from noise and color math below: no photos, no outside
+  images and no artwork from the book are used.
+
+  MAX_LUM is an accessibility limit: no painted pixel is brighter than this, so
+  the app's cream text (#FBEBC8) always keeps more than 4.5:1 contrast on it.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<title>Paint box for Tested Mind Cards</title>
+<body>
+<h1>Paint box</h1>
+<p id="out">Painting…</p>
+<script>
+'use strict';
+var MAX_LUM = 0.112;
+
+/* ---------- Noise ---------- */
+function makeNoise(seed) {
+  var s = seed >>> 0, p = new Float32Array(65536);
+  for (var i = 0; i < 65536; i++) {
+    s = (s + 0x6D2B79F5) >>> 0;
+    var t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    p[i] = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function at(x, y) { return p[((y & 255) << 8) | (x & 255)]; }
+  function n(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    var a = at(xi, yi), b = at(xi + 1, yi), c = at(xi, yi + 1), d = at(xi + 1, yi + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  }
+  function fbm(x, y, oct) {
+    var v = 0, amp = 0.5, tot = 0;
+    for (var o = 0; o < oct; o++) { v += amp * n(x, y); tot += amp; x = x * 2.03 + 17; y = y * 2.03 + 31; amp *= 0.5; }
+    return v / tot;
+  }
+  return { n: n, fbm: fbm };
+}
+
+/* ---------- Color ---------- */
+function hex(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }
+function ramp(stops, t) {
+  if (t <= stops[0][0]) return stops[0][1];
+  for (var i = 1; i < stops.length; i++) if (t <= stops[i][0]) {
+    var a = stops[i - 1], b = stops[i], k = (t - a[0]) / (b[0] - a[0]);
+    k = k * k * (3 - 2 * k);
+    return [0, 1, 2].map(function (c) { return a[1][c] + (b[1][c] - a[1][c]) * k; });
+  }
+  return stops[stops.length - 1][1];
+}
+function lin(v) { v = Math.max(0, Math.min(255, v)) / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+function lum(c) { return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]); }
+function clampLum(c) {
+  var l = lum(c);
+  if (l <= MAX_LUM) return c;
+  var k = Math.pow(MAX_LUM / l, 1 / 2.25);
+  return [c[0] * k, c[1] * k, c[2] * k];
+}
+function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+
+/* Brush strokes: long thin noise laid along two directions, plus canvas weave. */
+function brush(N, px, py) {
+  var a = 0.9, ca = Math.cos(a), sa = Math.sin(a);
+  var u = px * ca + py * sa, v = -px * sa + py * ca;
+  var s1 = N.fbm(u / 170, v / 34, 3);
+  a = -0.35; ca = Math.cos(a); sa = Math.sin(a);
+  u = px * ca + py * sa; v = -px * sa + py * ca;
+  var s2 = N.fbm(u / 210 + 50, v / 42 + 50, 3);
+  var weave = (N.n(px / 1.6, py / 5) + N.n(px / 5 + 90, py / 1.6 + 90)) / 2;
+  return (s1 - 0.5) * 0.34 + (s2 - 0.5) * 0.3 + (weave - 0.5) * 0.13;
+}
+
+function paint(w, h, fn) {
+  var c = document.createElement('canvas'); c.width = w; c.height = h;
+  var g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data;
+  for (var y = 0, i = 0; y < h; y++) for (var x = 0; x < w; x++, i += 4) {
+    var r = fn(x, y);
+    d[i] = r[0]; d[i + 1] = r[1]; d[i + 2] = r[2]; d[i + 3] = r[3] === undefined ? 255 : r[3];
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+/* ---------- The ground: teal above, ember below, a burning horizon ---------- */
+var GROUND = [[0, '#021c1b'], [0.2, '#05332f'], [0.42, '#0a4a43'], [0.52, '#2d4a26'], [0.585, '#74480f'],
+  [0.64, '#b8480a'], [0.74, '#a93305'], [0.86, '#7c1b04'], [1, '#3f0a03']].map(function (s) { return [s[0], hex(s[1])]; });
+
+function ground(w, h, seed) {
+  var N = makeNoise(seed), k = 1000 / w;
+  return paint(w, h, function (x, y) {
+    var px = x * k, py = y * k, nx = x / w, ny = y / h;
+    var edge = Math.abs(nx - 0.5) * 2;
+    var t = ny + (N.fbm(nx * 2.6, ny * 3, 4) - 0.5) * 0.24 + (N.fbm(nx * 11, ny * 6, 3) - 0.5) * 0.07 + edge * edge * 0.05 - 0.015;
+    var c = ramp(GROUND, t);
+    var m = 1 + (N.fbm(nx * 3 + 9, ny * 4 + 5, 4) - 0.5) * 0.95 + brush(N, px, py) * 0.8;
+    return clampLum([c[0] * m, c[1] * m, c[2] * m]);
+  });
+}
+
+/* ---------- A field: one soft-edged block of color on clear ground ---------- */
+function field(w, h, seed, stops) {
+  var N = makeNoise(seed);
+  stops = stops.map(function (s) { return [s[0], hex(s[1])]; });
+  return paint(w, h, function (x, y) {
+    var d = Math.min(x, w - 1 - x, y, h - 1 - y);
+    var rough = (N.fbm(x / 95, y / 95, 4) - 0.5) * 58 + brush(N, x, y) * 26;
+    var al = smooth(2, 84, d + rough) * smooth(0, 26, d);
+    var t = y / h + (N.fbm(x / 260, y / 200, 3) - 0.5) * 0.35;
+    var c = ramp(stops, t);
+    var m = 1 + (N.fbm(x / 220 + 4, y / 170 + 8, 4) - 0.5) * 0.6 + brush(N, x + 400, y) * 0.62;
+    c = clampLum([c[0] * m, c[1] * m, c[2] * m]);
+    return [c[0], c[1], c[2], al * 246];
+  });
+}
+
+/* ---------- Icon: the horizon with one lit branch and one still unlit ---------- */
+function icon(size) {
+  var c = ground(size, size, 21), g = c.getContext('2d'), s = size / 100;
+  g.lineCap = 'round';
+  function branch(path, ring, lit) {
+    var passes = lit ? [[11, 'rgba(255,176,60,.16)'], [7, 'rgba(255,196,90,.28)'], [3.4, '#ffe2a0']] : [[3, '#8d9a8c']];
+    passes.forEach(function (p) {
+      g.lineWidth = p[0] * s; g.strokeStyle = p[1];
+      g.beginPath();
+      g.moveTo(path[0] * s, path[1] * s);
+      g.bezierCurveTo(path[2] * s, path[3] * s, path[4] * s, path[5] * s, path[6] * s, path[7] * s);
+      g.lineTo(path[8] * s, path[9] * s);
+      g.stroke();
+      g.beginPath(); g.arc(ring[0] * s, ring[1] * s, 6 * s, 0, 7); g.stroke();
+    });
+  }
+  branch([53, 72, 53, 54, 70, 58, 70, 48, 70, 46], [70, 40], false);
+  branch([47, 72, 47, 52, 34, 54, 34, 42, 34, 33], [34, 27], true);
+  // The open book
+  g.fillStyle = '#ffe9b8';
+  g.beginPath();
+  g.moveTo(50 * s, 80 * s);
+  g.bezierCurveTo(42 * s, 68 * s, 28 * s, 67 * s, 19 * s, 73 * s);
+  g.bezierCurveTo(30 * s, 71 * s, 42 * s, 74 * s, 50 * s, 84 * s);
+  g.bezierCurveTo(58 * s, 74 * s, 70 * s, 71 * s, 81 * s, 73 * s);
+  g.bezierCurveTo(72 * s, 67 * s, 58 * s, 68 * s, 50 * s, 80 * s);
+  g.fill();
+  return c;
+}
+
+/* ---------- Save links ---------- */
+var JOBS = [
+  ['ground.webp', function () { return ground(1000, 1500, 7); }, 'image/webp', 0.72],
+  ['field-teal.webp', function () { return field(900, 600, 12, [[0, '#0a4f48'], [0.55, '#0d5f55'], [1, '#22654a']]); }, 'image/webp', 0.74],
+  ['field-ember.webp', function () { return field(900, 600, 33, [[0, '#b4500c'], [0.4, '#a53607'], [1, '#741a05']]); }, 'image/webp', 0.74],
+  ['icon-512.png', function () { return icon(512); }, 'image/png'],
+  ['icon-192.png', function () { return icon(192); }, 'image/png'],
+  ['apple-touch-icon.png', function () { return icon(180); }, 'image/png']
+];
+window.painted = {};
+var out = document.getElementById('out');
+setTimeout(function () {
+  out.textContent = '';
+  JOBS.forEach(function (j) {
+    var c = j[1](), a = document.createElement('a'), box = document.createElement('p');
+    window.painted[j[0]] = a.href = c.toDataURL(j[2], j[3]);
+    a.download = j[0]; a.textContent = 'Save ' + j[0];
+    c.style.cssText = 'display:block;max-width:20rem;background:#031a19';
+    box.append(a, c); out.append(box);
+  });
+  window.done = true;
+}, 50);
+</script>
+</body>
+</html>

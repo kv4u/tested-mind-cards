@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Tested Mind Cards</title>
+  <meta name="description" content="A small, free flashcard app that keeps your cards in your own browser. Paste cards as question | answer and review them on a simple spaced schedule.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#031f1d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ground" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header class="top">
+    <div class="wrap">
+      <p class="brand"><span class="brand-name">Tested Mind Cards</span> <span class="brand-sub">A companion to <cite>The Tested Mind</cite></span></p>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#review" data-nav="review">Review</a></li>
+          <li><a href="#add" data-nav="add">Add cards</a></li>
+          <li><a href="#cards" data-nav="cards">My cards</a></li>
+          <li><a href="#backup" data-nav="backup">Backup</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <p id="storage-error" class="alert" role="alert" hidden></p>
+
+    <!-- ===== Review ===== -->
+    <section id="view-review" class="view" aria-labelledby="review-title">
+      <div class="home">
+        <div class="home-words">
+          <h1 id="review-title" tabindex="-1">Review</h1>
+
+          <div id="review-home">
+            <div id="review-empty" hidden>
+              <p>Try the four sample cards from the book's photosynthesis example, or paste your own.</p>
+              <div class="actions">
+                <button type="button" class="primary" id="load-sample">Add the 4 sample cards</button>
+                <a class="button" href="#add">Add my own cards</a>
+              </div>
+            </div>
+
+            <div id="review-ready" hidden>
+              <p>Answer each one before you look.</p>
+              <div class="actions">
+                <button type="button" class="primary" id="start-review">Start review</button>
+                <button type="button" id="start-batch" hidden></button>
+              </div>
+            </div>
+
+            <div id="review-none" hidden>
+              <p id="next-due"></p>
+            </div>
+
+            <p id="backup-tip" class="tip" hidden>
+              Your cards live only in this browser. <a href="#backup">Download a backup</a> now and then.
+            </p>
+          </div>
+
+          <div id="session-done" hidden tabindex="-1">
+            <p id="done-summary"></p>
+            <p id="done-missed" hidden></p>
+            <div class="actions">
+              <button type="button" class="primary" id="practice-missed" hidden>Look at them once more</button>
+              <button type="button" id="done-back">Back to Review</button>
+              <button type="button" class="link" id="done-undo" hidden>Undo last answer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- The five boxes, drawn as the branches on the book's cover -->
+        <figure class="boxes" id="boxes">
+          <svg id="tree" viewBox="0 0 360 340" role="img" aria-label=""></svg>
+          <figcaption>Each branch is a box. A card moves up one when you get it right and drops to box 1 when you miss it. Empty boxes stay unlit.</figcaption>
+        </figure>
+      </div>
+
+      <div id="session" hidden>
+        <div class="session-top">
+          <p id="session-progress"></p>
+          <button type="button" class="link" id="stop">Stop for now</button>
+        </div>
+
+        <div class="painting" id="painting" role="group" aria-labelledby="q-label">
+          <div class="field teal question-field">
+            <p class="label" id="q-label">Question</p>
+            <p class="question" id="q-text"></p>
+          </div>
+
+          <div class="thread" id="thread" aria-hidden="true"></div>
+
+          <div class="field ember answer-field">
+            <div id="before-reveal">
+              <p>Say or write your answer first.</p>
+              <button type="button" class="primary" id="reveal">Show answer</button>
+            </div>
+            <div id="after-reveal" hidden>
+              <p class="label" id="a-label" tabindex="-1">Answer</p>
+              <p class="answer" id="a-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grade">
+          <div class="actions" id="grade-buttons" hidden>
+            <button type="button" id="missed-it">Missed it</button>
+            <button type="button" class="primary" id="got-it">Got it</button>
+          </div>
+          <div class="actions" id="practice-buttons" hidden>
+            <button type="button" class="primary" id="practice-next">Next</button>
+          </div>
+          <p class="last" id="last" hidden><span id="last-note"></span> <button type="button" class="link" id="undo">Undo last answer</button></p>
+        </div>
+      </div>
+
+      <p id="review-status" class="visually-hidden" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ===== Add ===== -->
+    <section id="view-add" class="view" aria-labelledby="add-title" hidden>
+      <h1 id="add-title" tabindex="-1">Add cards</h1>
+      <div class="paper">
+        <label for="paste">Paste your cards, one per line, as <strong>question | answer</strong></label>
+        <textarea id="paste" rows="8" aria-describedby="paste-hint" spellcheck="true"></textarea>
+        <p class="hint" id="paste-hint">For example: <span class="example">Which pigment absorbs the light? | Chlorophyll.</span></p>
+        <div class="actions">
+          <button type="button" class="primary" id="check-paste">Check cards</button>
+        </div>
+      </div>
+
+      <details class="prompt" id="prompt">
+        <summary>Get cards from an AI</summary>
+        <p>This is the card prompt from Chapter 7 of the book. Paste it into the AI tool you use, put your topic and notes in the brackets, then bring the lines it gives you back here.</p>
+        <blockquote id="prompt-text">Here are my notes on [topic]: [paste]. Turn them into flashcards. Rules: one idea per card; questions that make me recall, not recognize; no yes/no questions; keep answers under 20 words. Output as Question | Answer.</blockquote>
+        <div class="actions">
+          <button type="button" id="copy-prompt">Copy the prompt</button>
+        </div>
+        <p id="copy-note" role="status"></p>
+      </details>
+
+      <div id="paste-result" class="field teal panel" hidden tabindex="-1">
+        <h2 id="paste-result-title">Check before adding</h2>
+        <p id="paste-summary"></p>
+        <div id="paste-problems" hidden>
+          <h3>Lines that need fixing</h3>
+          <ul id="paste-problem-list"></ul>
+        </div>
+        <div id="paste-dupes" hidden>
+          <h3>Skipped because you already have them</h3>
+          <ul id="paste-dupe-list"></ul>
+        </div>
+        <div id="paste-preview" hidden>
+          <h3>Cards to add</h3>
+          <p>Compare each card with your notes before you add it. AI can get facts wrong.</p>
+          <ol id="paste-preview-list" class="preview"></ol>
+          <p id="paste-more" class="hint" hidden></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="confirm-add" hidden></button>
+        </div>
+      </div>
+      <p id="add-status" class="visually-hidden" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ===== Cards ===== -->
+    <section id="view-cards" class="view" aria-labelledby="cards-title" hidden>
+      <h1 id="cards-title" tabindex="-1">My cards</h1>
+      <p id="cards-summary"></p>
+      <div id="cards-tools" hidden>
+        <label for="search">Search your cards</label>
+        <input type="search" id="search" autocomplete="off">
+      </div>
+      <ul id="card-list" class="card-list"></ul>
+      <p id="cards-none" class="hint" hidden>No cards match your search.</p>
+      <div id="danger" class="field ember panel" hidden>
+        <h2>Delete every card</h2>
+        <p>This removes all cards and progress from this browser. Download a backup first if you might want them back.</p>
+        <button type="button" class="danger" id="delete-all">Delete all cards</button>
+      </div>
+      <p id="cards-status" class="visually-hidden" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ===== Backup ===== -->
+    <section id="view-backup" class="view" aria-labelledby="backup-title" hidden>
+      <h1 id="backup-title" tabindex="-1">Backup and export</h1>
+
+      <div class="field teal panel">
+        <h2>Backup file</h2>
+        <p>A backup keeps your cards and their review schedule. Use it to move to another browser or device, or to recover your cards.</p>
+        <p id="last-backup"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="download-backup">Download backup</button>
+        </div>
+        <h3>Restore from a backup</h3>
+        <p>Restoring replaces the cards in this browser with the cards in the backup.</p>
+        <label for="restore-file">Choose a backup file</label>
+        <input type="file" id="restore-file" accept=".json,application/json">
+        <p id="restore-note"></p>
+      </div>
+
+      <div class="field ember panel">
+        <h2>CSV file for Anki</h2>
+        <p>Download your cards as a CSV file. In Anki, open <strong>File</strong>, then <strong>Import</strong>, and choose the file. Anki treats them as new cards: your review schedule from this app is not carried over.</p>
+        <div class="actions">
+          <button type="button" id="download-csv">Download CSV for Anki</button>
+        </div>
+      </div>
+
+      <div class="field teal panel">
+        <h2>Keeping your cards safe</h2>
+        <ul>
+          <li>Clearing your browser's data for this site deletes your cards.</li>
+          <li>Safari can delete a site's saved data when you haven't used the site during 7 days of using Safari. On iPhone and iPad, add this app to your Home Screen (<strong>Share</strong>, then <strong>Add to Home Screen</strong>) and open it from there.</li>
+          <li>Cards don't sync between devices. Use a backup file to move them.</li>
+        </ul>
+      </div>
+      <p id="backup-status" class="visually-hidden" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ===== About ===== -->
+    <section id="view-about" class="view" aria-labelledby="about-title" hidden>
+      <h1 id="about-title" tabindex="-1">About this app</h1>
+      <div class="field teal panel">
+        <h2>Privacy</h2>
+        <p>Your cards and progress are saved only in this browser on this device. The app never sends them anywhere.</p>
+        <p>There are no accounts, ads, analytics or trackers. The website host may keep standard server logs (such as IP addresses) when the page loads; the app itself collects nothing.</p>
+      </div>
+      <div class="field ember panel">
+        <h2>How the review schedule works</h2>
+        <p>The app uses five boxes, a simple version of the Leitner system. New cards start in box 1.</p>
+        <ul>
+          <li><strong>Got it:</strong> the card moves up one box and comes back later.</li>
+          <li><strong>Missed it:</strong> the card goes back to box 1 and comes back tomorrow.</li>
+        </ul>
+        <p>Days until the next review: box 1, 1 day; box 2, 2 days; box 3, 4 days; box 4, 8 days; box 5, 16 days. Cards in box 5 stay there and keep coming back every 16 days.</p>
+        <p>These gaps are a simple choice for this app, not a proven best. What matters most is reviewing regularly.</p>
+        <p id="box-counts"></p>
+      </div>
+      <div class="field teal panel">
+        <h2>Who made it</h2>
+        <p>A free companion to the book <cite>The Tested Mind: Using AI to Find Your Gaps and Make Learning Stick</cite> by Keyvan RabinejadGanji. Open source under the MIT License.</p>
+        <p><a id="source-link" href="https://github.com/kv4u/tested-mind-cards" rel="noopener">Source code and bug reports</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Your cards and progress are saved only in this browser on this device. The app never sends them anywhere.</p>
+      <p><a href="#about">About, privacy and how the schedule works</a></p>
+    </div>
+  </footer>
+
+  <dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+    <h2 id="ask-title"></h2>
+    <p id="ask-text"></p>
+    <div class="actions">
+      <button type="button" id="ask-no">Cancel</button>
+      <button type="button" class="primary" id="ask-yes"></button>
+    </div>
+  </dialog>
+
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

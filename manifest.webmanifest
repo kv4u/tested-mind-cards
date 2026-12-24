@@ -1,0 +1,15 @@
+{
+  "name": "Tested Mind Cards",
+  "short_name": "TM Cards",
+  "description": "Flashcards that stay in your own browser. Paste question | answer lines and review them on a simple spaced schedule.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#031f1d",
+  "theme_color": "#031f1d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
