@@ -18,7 +18,7 @@ A free, open-source flashcard web app that is a companion to the book *The Teste
 - `js/core.js`: parsing of `question | answer` lines, the Leitner schedule (`INTERVALS = [1, 2, 4, 8, 16]` days, `grade`), the Anki CSV and backups. Has no user interface.
 - `js/app.js`: the user interface and localStorage (key `tested-mind-cards.v1`).
 - `art/`: the painted ground and the two fields. Made by `tools/paint.html`, which caps brightness (`MAX_LUM`) so cream and gold text keep 4.5:1. Don't copy artwork from the book into this repo; it is MIT-licensed.
-- `sw.js`: offline cache of the app's own files. When a cached file changes, change the `CACHE` name (now `tested-mind-cards-v5`). When a file is added, also add it to `FILES`.
+- `sw.js`: offline cache of the app's own files. When a cached file changes, change the `CACHE` name (now `tested-mind-cards-v6`). When a file is added, also add it to `FILES`.
 - `tests/core.test.js`: run it with `node tests/core.test.js`. All tests must pass.
 
 ## Status (as of 24 Dec 2026)
@@ -41,4 +41,4 @@ Not tested:
 - a real phone and Home Screen install
 - a real screen reader (VoiceOver, NVDA)
 
-No placeholders left. The GitHub links use the account `kv4u`; the README links to the book on amazon.com (link from Keyvan, 23 Dec 2026; not opened by Claude).
+No placeholders left. The GitHub links use the account `kv4u`; the README, the footer and the About page link to the book on amazon.com (link from Keyvan, 23 Dec 2026; not opened by Claude).

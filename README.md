@@ -87,12 +87,14 @@ The code for all of this is short and lives in [`js/core.js`](js/core.js) (`INTE
 
 ## Export to Anki
 
-1. In the app, open **Backup** and choose **Download CSV for Anki**.
+1. In the app, open **Backup and export** (**Backup** on a phone) and choose **Download CSV for Anki**.
 2. In Anki on a computer, open **File**, then **Import**, and choose the file.
 
 The file starts with Anki's file-header lines (`#separator:Comma`, `#html:false`, `#notetype:Basic`, `#columns:Front,Back`). The [Anki manual](https://docs.ankiweb.net/importing/text-files.html) says these headers work in Anki 2.1.54 and later; older versions ask you for the settings instead. `#notetype:Basic` only takes effect if your collection has a note type with that exact name.
 
 The cards arrive in Anki as new cards: your review schedule from this app is not carried over. To keep the schedule, use the backup file instead.
+
+The app can't open Anki files. To use cards you have in Anki, write or paste them on the **Add cards** page as `question | answer` lines.
 
 **What was tested:** a 1,007-card export (with commas, quotes, accents, emoji and HTML-like text) was imported with Anki's own Python library, version 26.11, which detected the comma separator, the Basic note type and the two columns, and created 1,007 notes whose text matched the CSV exactly. It was **not** tested in the Anki desktop window, AnkiDroid or AnkiMobile.
 

@@ -180,7 +180,7 @@
     current = name;
     document.body.setAttribute('data-view', name);
     render();
-    var titles = { review: 'Review', add: 'Add cards', cards: 'My cards', backup: 'Backup', about: 'About' };
+    var titles = { review: 'Review', add: 'Add cards', cards: 'My cards', backup: 'Backup and export', about: 'About' };
     document.title = titles[name] + ' \u2013 Tested Mind Cards';
     if (focus) $(name + '-title').focus();
   }

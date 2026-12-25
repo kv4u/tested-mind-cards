@@ -271,6 +271,7 @@ dialog p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; max-height
   nav ul { justify-content: space-between; }
   nav li { flex: 1 1 auto; text-align: center; }
   nav a { padding-left: .15rem; padding-right: .15rem; font-size: 1rem; }
+  .nav-more { display: none; } /* four labels must fit 320px */
   .in-session .brand-sub { display: none; }
   .view { padding-top: 1.5rem; }
   .field { padding: 1.75rem 1.1rem; margin-left: -.5rem; margin-right: -.5rem; }

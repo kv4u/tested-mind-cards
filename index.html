@@ -26,7 +26,7 @@
           <li><a href="#review" data-nav="review">Review</a></li>
           <li><a href="#add" data-nav="add">Add cards</a></li>
           <li><a href="#cards" data-nav="cards">My cards</a></li>
-          <li><a href="#backup" data-nav="backup">Backup</a></li>
+          <li><a href="#backup" data-nav="backup">Backup<span class="nav-more"> and export</span></a></li>
         </ul>
       </nav>
     </div>
@@ -129,6 +129,7 @@
     <!-- ===== Add ===== -->
     <section id="view-add" class="view" aria-labelledby="add-title" hidden>
       <h1 id="add-title" tabindex="-1">Add cards</h1>
+      <p>Import cards by pasting them here. To move your cards to Anki, go to <a href="#backup">Backup and export</a>.</p>
       <div class="paper">
         <label for="paste">Paste your cards, one per line, as <strong>question | answer</strong></label>
         <textarea id="paste" rows="8" aria-describedby="paste-hint" spellcheck="true"></textarea>
@@ -177,6 +178,7 @@
       <h1 id="cards-title" tabindex="-1">My cards</h1>
       <p id="cards-summary"></p>
       <div id="cards-tools" hidden>
+        <p>To export your cards to Anki or save a copy, go to <a href="#backup">Backup and export</a>.</p>
         <label for="search">Search your cards</label>
         <input type="search" id="search" autocomplete="off">
       </div>
@@ -209,11 +211,13 @@
       </div>
 
       <div class="field ember panel">
-        <h2>CSV file for Anki</h2>
-        <p>Download your cards as a CSV file. In Anki, open <strong>File</strong>, then <strong>Import</strong>, and choose the file. Anki treats them as new cards: your review schedule from this app is not carried over.</p>
+        <h2>Export to Anki</h2>
+        <p>Download your cards as a CSV file. In Anki on a computer, open <strong>File</strong>, then <strong>Import</strong>, and choose the file. Anki treats them as new cards: your review schedule from this app is not carried over.</p>
         <div class="actions">
           <button type="button" id="download-csv">Download CSV for Anki</button>
         </div>
+        <h3>Import from Anki</h3>
+        <p>This app can't open Anki files. To use cards you have in Anki, write or paste them on the <a href="#add">Add cards</a> page, one per line, as <strong>question | answer</strong>.</p>
       </div>
 
       <div class="field teal panel">
@@ -249,6 +253,7 @@
       <div class="field teal panel">
         <h2>Who made it</h2>
         <p>A free companion to the book <cite>The Tested Mind: Using AI to Find Your Gaps and Make Learning Stick</cite> by Keyvan RabinejadGanji. Open source under the MIT License.</p>
+        <p><a href="https://www.amazon.com/dp/B0HWH2THKF" rel="noopener noreferrer">See the book on Amazon</a></p>
         <p><a id="source-link" href="https://github.com/kv4u/tested-mind-cards" rel="noopener">Source code and bug reports</a></p>
       </div>
     </section>
@@ -256,6 +261,7 @@
 
   <footer class="foot">
     <div class="wrap">
+      <p>A companion to the book <cite>The Tested Mind</cite> by Keyvan RabinejadGanji. <a href="https://www.amazon.com/dp/B0HWH2THKF" rel="noopener noreferrer">See the book on Amazon</a></p>
       <p>Your cards and progress are saved only in this browser on this device. The app never sends them anywhere.</p>
       <p><a href="#about">About, privacy and how the schedule works</a></p>
     </div>
